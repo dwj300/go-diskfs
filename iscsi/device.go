@@ -81,7 +81,7 @@ func (d *Device) ReadAt(p []byte, off int64) (int, error) {
 			if totalRead > 0 {
 				return totalRead, err
 			}
-			return 0, fmt.Errorf("reading blocks at LBA %d: %w", lba, err)
+			return 0, fmt.Errorf("reading blocks at LBA %d: %v", lba, err)
 		}
 
 		// Copy from the read buffer, accounting for start offset
@@ -138,7 +138,7 @@ func (d *Device) WriteAt(p []byte, off int64) (int, error) {
 			var err error
 			buf, err = d.session.readBlocks(lba, uint32(blocksNeeded), d.blockSize)
 			if err != nil {
-				return totalWritten, fmt.Errorf("read-modify-write read at LBA %d: %w", lba, err)
+				return totalWritten, fmt.Errorf("read-modify-write read at LBA %d: %v", lba, err)
 			}
 		} else {
 			buf = make([]byte, writeSize)
@@ -148,7 +148,7 @@ func (d *Device) WriteAt(p []byte, off int64) (int, error) {
 		n := copy(buf[startOffset:], p[totalWritten:])
 
 		if err := d.session.writeBlocks(lba, buf, d.blockSize); err != nil {
-			return totalWritten, fmt.Errorf("writing blocks at LBA %d: %w", lba, err)
+			return totalWritten, fmt.Errorf("writing blocks at LBA %d: %v", lba, err)
 		}
 
 		totalWritten += n

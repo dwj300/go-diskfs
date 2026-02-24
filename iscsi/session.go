@@ -43,7 +43,7 @@ type session struct {
 func newSession(address, initiatorName, targetName string, lun uint8) (*session, error) {
 	conn, err := net.Dial("tcp", address)
 	if err != nil {
-		return nil, fmt.Errorf("connecting to %s: %w", address, err)
+		return nil, fmt.Errorf("connecting to %s: %v", address, err)
 	}
 
 	s := &session{
@@ -58,12 +58,12 @@ func newSession(address, initiatorName, targetName string, lun uint8) (*session,
 	s.isid[0] = 0x40 // OUI format, type = random
 	if _, err := rand.Read(s.isid[1:]); err != nil {
 		conn.Close()
-		return nil, fmt.Errorf("generating ISID: %w", err)
+		return nil, fmt.Errorf("generating ISID: %v", err)
 	}
 
 	if err := s.login(initiatorName, targetName); err != nil {
 		conn.Close()
-		return nil, fmt.Errorf("login: %w", err)
+		return nil, fmt.Errorf("login: %v", err)
 	}
 
 	return s, nil
@@ -112,12 +112,12 @@ func (s *session) login(initiatorName, targetName string) error {
 	p.Data = data
 
 	if err := s.send(p); err != nil {
-		return fmt.Errorf("sending login request: %w", err)
+		return fmt.Errorf("sending login request: %v", err)
 	}
 
 	resp, err := s.recv()
 	if err != nil {
-		return fmt.Errorf("receiving login response: %w", err)
+		return fmt.Errorf("receiving login response: %v", err)
 	}
 
 	if resp.BHS.Opcode&0x3f != opLoginResponse&0x3f {
@@ -148,7 +148,7 @@ func (s *session) login(initiatorName, targetName string) error {
 	if len(resp.Data) > 0 {
 		respParams := decodeTextParams(resp.Data)
 		if err := applyNegotiatedParams(&s.params, respParams); err != nil {
-			return fmt.Errorf("applying negotiated params: %w", err)
+			return fmt.Errorf("applying negotiated params: %v", err)
 		}
 	}
 
@@ -222,7 +222,7 @@ func (s *session) scsiCommand(cdb []byte, writeData []byte, expectLen uint32) ([
 	}
 
 	if err := s.send(p); err != nil {
-		return nil, 0, fmt.Errorf("sending SCSI command: %w", err)
+		return nil, 0, fmt.Errorf("sending SCSI command: %v", err)
 	}
 
 	// Collect response
@@ -234,7 +234,7 @@ func (s *session) scsiCommand(cdb []byte, writeData []byte, expectLen uint32) ([
 	for {
 		resp, err := s.recv()
 		if err != nil {
-			return nil, 0, fmt.Errorf("receiving response: %w", err)
+			return nil, 0, fmt.Errorf("receiving response: %v", err)
 		}
 
 		switch resp.BHS.Opcode & 0x3f {
@@ -286,7 +286,7 @@ func (s *session) scsiCommand(cdb []byte, writeData []byte, expectLen uint32) ([
 			s.expStatSN = resp.BHS.statSN() + 1
 
 			if err := s.sendDataOut(tag, r2tTag, writeData, r2tOffset, r2tLen); err != nil {
-				return nil, 0, fmt.Errorf("sending data-out for R2T: %w", err)
+				return nil, 0, fmt.Errorf("sending data-out for R2T: %v", err)
 			}
 
 		case opNOPIn & 0x3f:
@@ -338,7 +338,7 @@ func (s *session) sendDataOut(taskTag, xferTag uint32, data []byte, offset, leng
 		p.Data = data[dataOffset : dataOffset+uint32(chunkSize)]
 
 		if err := s.send(p); err != nil {
-			return fmt.Errorf("sending data-out PDU (DataSN=%d): %w", dataSN, err)
+			return fmt.Errorf("sending data-out PDU (DataSN=%d): %v", dataSN, err)
 		}
 
 		dataSN++
@@ -373,7 +373,7 @@ func (s *session) logout() error {
 	s.cmdSN++
 
 	if err := s.send(p); err != nil {
-		return fmt.Errorf("sending logout: %w", err)
+		return fmt.Errorf("sending logout: %v", err)
 	}
 
 	resp, err := s.recv()
@@ -401,7 +401,7 @@ func (s *session) readCapacity() (blockSize uint32, blockCount uint64, err error
 	cdb := scsiReadCapacity10()
 	data, status, err := s.scsiCommand(cdb, nil, 8)
 	if err != nil {
-		return 0, 0, fmt.Errorf("READ CAPACITY(10): %w", err)
+		return 0, 0, fmt.Errorf("READ CAPACITY(10): %v", err)
 	}
 	if status != scsiStatusGood {
 		return 0, 0, fmt.Errorf("READ CAPACITY(10) status: %s", status)
@@ -413,7 +413,7 @@ func (s *session) readCapacity() (blockSize uint32, blockCount uint64, err error
 		cdb16 := scsiReadCapacity16()
 		data16, status16, err := s.scsiCommand(cdb16, nil, 32)
 		if err != nil {
-			return 0, 0, fmt.Errorf("READ CAPACITY(16): %w", err)
+			return 0, 0, fmt.Errorf("READ CAPACITY(16): %v", err)
 		}
 		if status16 != scsiStatusGood {
 			return 0, 0, fmt.Errorf("READ CAPACITY(16) status: %s", status16)

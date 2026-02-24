@@ -38,13 +38,13 @@ func Dial(address, targetName string, opts *Options) (*Device, error) {
 
 	sess, err := newSession(address, initiatorName, targetName, lun)
 	if err != nil {
-		return nil, fmt.Errorf("iscsi: dial %s/%s: %w", address, targetName, err)
+		return nil, fmt.Errorf("iscsi: dial %s/%s: %v", address, targetName, err)
 	}
 
 	blockSize, blockCount, err := sess.readCapacity()
 	if err != nil {
 		sess.close()
-		return nil, fmt.Errorf("iscsi: read capacity: %w", err)
+		return nil, fmt.Errorf("iscsi: read capacity: %v", err)
 	}
 
 	if blockSize == 0 {

@@ -191,18 +191,18 @@ func (p *pdu) encode(w io.Writer) error {
 	copy(hdr[20:48], p.BHS.OpSpecific2[:])
 
 	if _, err := w.Write(hdr[:]); err != nil {
-		return fmt.Errorf("writing BHS: %w", err)
+		return fmt.Errorf("writing BHS: %v", err)
 	}
 
 	if dataLen > 0 {
 		if _, err := w.Write(p.Data); err != nil {
-			return fmt.Errorf("writing data segment: %w", err)
+			return fmt.Errorf("writing data segment: %v", err)
 		}
 		// Pad to 4-byte boundary
 		pad := (4 - dataLen%4) % 4
 		if pad > 0 {
 			if _, err := w.Write(make([]byte, pad)); err != nil {
-				return fmt.Errorf("writing data padding: %w", err)
+				return fmt.Errorf("writing data padding: %v", err)
 			}
 		}
 	}
@@ -213,7 +213,7 @@ func (p *pdu) encode(w io.Writer) error {
 func decodePDU(r io.Reader) (*pdu, error) {
 	var hdr [bhsLen]byte
 	if _, err := io.ReadFull(r, hdr[:]); err != nil {
-		return nil, fmt.Errorf("reading BHS: %w", err)
+		return nil, fmt.Errorf("reading BHS: %v", err)
 	}
 
 	p := &pdu{}
@@ -231,13 +231,13 @@ func decodePDU(r io.Reader) (*pdu, error) {
 	if dataLen > 0 {
 		p.Data = make([]byte, dataLen)
 		if _, err := io.ReadFull(r, p.Data); err != nil {
-			return nil, fmt.Errorf("reading data segment: %w", err)
+			return nil, fmt.Errorf("reading data segment: %v", err)
 		}
 		// Read and discard padding
 		pad := (4 - dataLen%4) % 4
 		if pad > 0 {
 			if _, err := io.ReadFull(r, make([]byte, pad)); err != nil {
-				return nil, fmt.Errorf("reading data padding: %w", err)
+				return nil, fmt.Errorf("reading data padding: %v", err)
 			}
 		}
 	}

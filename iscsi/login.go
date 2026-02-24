@@ -94,7 +94,7 @@ func applyNegotiatedParams(params *loginParams, resp map[string]string) error {
 	if v, ok := resp["MaxRecvDataSegmentLength"]; ok {
 		n, err := strconv.Atoi(v)
 		if err != nil {
-			return fmt.Errorf("invalid MaxRecvDataSegmentLength %q: %w", v, err)
+			return fmt.Errorf("invalid MaxRecvDataSegmentLength %q: %v", v, err)
 		}
 		// Target's MaxRecvDataSegmentLength limits what we send to the target
 		if n < params.maxRecvDataSegmentLen {
@@ -104,7 +104,7 @@ func applyNegotiatedParams(params *loginParams, resp map[string]string) error {
 	if v, ok := resp["MaxBurstLength"]; ok {
 		n, err := strconv.Atoi(v)
 		if err != nil {
-			return fmt.Errorf("invalid MaxBurstLength %q: %w", v, err)
+			return fmt.Errorf("invalid MaxBurstLength %q: %v", v, err)
 		}
 		if n < params.maxBurstLength {
 			params.maxBurstLength = n
@@ -113,7 +113,7 @@ func applyNegotiatedParams(params *loginParams, resp map[string]string) error {
 	if v, ok := resp["FirstBurstLength"]; ok {
 		n, err := strconv.Atoi(v)
 		if err != nil {
-			return fmt.Errorf("invalid FirstBurstLength %q: %w", v, err)
+			return fmt.Errorf("invalid FirstBurstLength %q: %v", v, err)
 		}
 		if n < params.firstBurstLength {
 			params.firstBurstLength = n
